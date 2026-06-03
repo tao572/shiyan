@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>找规律·倒三角彩旗 | 一年级数学互动游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9f3e6 0%, #fff3e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Comic Neue', 'Chalkboard SE', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 64px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+            padding: 24px 20px 32px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            color: #d44c2f;
+            margin: 0 0 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 small {
+            font-size: 0.9rem;
+            background: #ffecb3;
+            padding: 4px 16px;
+            border-radius: 40px;
+            color: #b45f2a;
+            font-weight: normal;
+        }
+
+        .flags-area {
+            background: #e5d5b0;
+            border-radius: 48px;
+            padding: 20px 10px;
+            margin: 15px 0 20px;
+            box-shadow: inset 0 0 0 3px #fff3cf, 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #faf1dd;
+            border-radius: 28px;
+        }
+
+        .rule-maker {
+            background: #fcf7ef;
+            border-radius: 48px;
+            padding: 16px 20px;
+            margin: 15px 0;
+        }
+
+        .rule-label {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #aa7a3c;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .rule-sequence {
+            background: #fff3e0;
+            border-radius: 60px;
+            padding: 12px 20px;
+            min-height: 65px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 2px dashed #e7c89b;
+        }
+
+        .rule-chip {
+            background: white;
+            border-radius: 48px;
+            padding: 8px 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1.2rem;
+        }
+
+        .rule-chip span {
+            font-size: 1.5rem;
+        }
+
+        .empty-tip {
+            color: #bbaa88;
+            font-weight: normal;
+            font-size: 1rem;
+        }
+
+        .color-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 20px 0 15px;
+        }
+
+        .color-btn {
+            width: 75px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .color-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn-red { background: #f5665e; color: white; border-bottom: 3px solid #b13b33; }
+        .btn-yellow { background: #f7d44a; color: #7a5c1a; border-bottom: 3px solid #c9a53b; }
+        .btn-green { background: #6fbf4c; color: white; border-bottom: 3px solid #3f8523; }
+        .btn-blue { background: #5a9cff; color: white; border-bottom: 3px solid #2a5db0; }
+        .btn-purple { background: #c97ed8; color: white; border-bottom: 3px solid #8f4aa0; }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 10px 0 5px;
+            flex-wrap: wrap;
+        }
+
+        .gen-btn {
+            background: #ffae70;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 48px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b4622a;
+            transition: 0.05s linear;
+            font-family: inherit;
+            color: #4d2b10;
+        }
+
+        .clear-btn {
+            background: #e0cfb0;
+            box-shadow: 0 6px 0 #b28f5e;
+            color: #5a3e20;
+        }
+
+        .gen-btn:active, .clear-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b4622a;
+        }
+
+        .info {
+            text-align: center;
+            background: #eef0e3;
+            padding: 10px;
+            border-radius: 38px;
+            margin-top: 20px;
+            color: #6f5a38;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: #d8bc88;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 700px) {
+            .color-btn { width: 60px; font-size: 1rem; }
+            .rule-chip { padding: 4px 12px; font-size: 1rem; }
+            .gen-btn { padding: 10px 20px; font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        🎏 规律彩旗设计师
+        <small>一年级 · 找规律</small>
+    </h1>
+
+    <div class="flags-area">
+        <canvas id="flagCanvas" width="1200" height="200" style="width:100%; height:auto; max-width:1200px; margin:0 auto; display:block;"></canvas>
+    </div>
+
+    <div class="rule-maker">
+        <div class="rule-label">
+            📏 创造的规律：
+            <span style="font-size:0.8rem;">👉 按顺序点击颜色按钮，组成一组规律</span>
+        </div>
+        <div id="ruleDisplay" class="rule-sequence">
+            <span class="empty-tip">✨ 还没有规律，请点击下面的颜色</span>
+        </div>
+
+        <div class="color-buttons">
+            <button class="color-btn btn-red" data-color="#e34234">🔴 红</button>
+            <button class="color-btn btn-yellow" data-color="#f3cd3b">🟡 黄</button>
+            <button class="color-btn btn-green" data-color="#4caf50">🟢 绿</button>
+            <button class="color-btn btn-blue" data-color="#3a86ff">🔵 蓝</button>
+            <button class="color-btn btn-purple" data-color="#b572cf">🟣 紫</button>
+        </div>
+
+        <div class="action-buttons">
+            <button id="generateBtn" class="gen-btn">✨ 按规律生成彩旗 ✨</button>
+            <button id="clearRuleBtn" class="gen-btn clear-btn">🗑️ 清空规律</button>
+        </div>
+    </div>
+
+    <div class="info">
+        💡 小魔法师：先点颜色创造规律（比如 红→黄），再点「按规律生成彩旗」，12面彩旗就会按规律重复涂色！<br>
+        🌟 规律可以是1、2、3、4、6面彩旗为一组（试试6面一组：红→黄→绿→蓝→紫→红…）
+    </div>
+    <footer>
+        🧩 课堂挑战：说一说你的规律是什么？第13面彩旗会是什么颜色？
+    </footer>
+</div>
+
+<script>
+    (function(){
+        // 固定颜色映射
+        const colorMap = {
+            "红": "#e34234",
+            "黄": "#f3cd3b",
+            "绿": "#4caf50",
+            "蓝": "#3a86ff",
+            "紫": "#b572cf"
+        };
+        let currentPattern = [];     // 存储颜色中文名
+        let flagColors = new Array(12).fill("#dddddd"); // 初始灰色
+
+        const canvas = document.getElementById('flagCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 更新规则显示
+        function updateRuleDisplay() {
+            const container = document.getElementById('ruleDisplay');
+            if(!container) return;
+            if(currentPattern.length === 0){
+                container.innerHTML = '<span class="empty-tip">✨ 还没有规律，请点击下面的颜色</span>';
+                return;
+            }
+            let html = '';
+            for(let i=0; i<currentPattern.length; i++){
+                const colorName = currentPattern[i];
+                const hex = colorMap[colorName] || "#cccccc";
+                let emoji = '';
+                if(colorName === '红') emoji = '🔴';
+                else if(colorName === '黄') emoji = '🟡';
+                else if(colorName === '绿') emoji = '🟢';
+                else if(colorName === '蓝') emoji = '🔵';
+                else if(colorName === '紫') emoji = '🟣';
+                html += `<div class="rule-chip" style="background:${hex}20; border-left: 5px solid ${hex};">
+                            <span>${emoji}</span>
+                            <span style="color:${hex};">${colorName}</span>
+                         </div>`;
+                if(i < currentPattern.length-1) html += `<span style="font-size:1.4rem;">→</span>`;
+            }
+            container.innerHTML = html;
+        }
+
+        // 根据规律生成12面彩旗颜色
+        function generateColorsByPattern() {
+            if(currentPattern.length === 0){
+                alert("请先点击颜色按钮，创造一组规律！例如：红 → 黄");
+                return false;
+            }
+            const patternHex = currentPattern.map(name => colorMap[name]);
+            const newColors = [];
+            for(let i=0; i<12; i++){
+                const idx = i % patternHex.length;
+                newColors.push(patternHex[idx]);
+            }
+            flagColors = newColors;
+            return true;
+        }
+
+        // 绘制倒三角彩旗 + 上方串线
+        function drawFlags() {
+            if(!canvas || !ctx) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = 200;   // 固定高度200px
+            const width = canvas.width;
+            const height = canvas.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const flagCount = 12;
+            const startX = width * 0.08;
+            const endX = width * 0.92;
+            const step = (endX - startX) / (flagCount - 1);
+
+            // 串旗的线 (位于彩旗上方)
+            const lineY = 40;   // 线的Y坐标
+            ctx.beginPath();
+            ctx.moveTo(startX - 8, lineY);
+            for(let i=0; i<flagCount; i++){
+                const x = startX + i * step;
+                ctx.lineTo(x, lineY);
+            }
+            ctx.lineTo(endX + 8, lineY);
+            ctx.strokeStyle = "#b87c4f";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            // 虚线装饰
+            ctx.beginPath();
+            ctx.setLineDash([5, 8]);
+            ctx.moveTo(startX - 5, lineY-2);
+            for(let i=0; i<flagCount; i++){
+                const x = startX + i * step;
+                ctx.lineTo(x, lineY-2);
+            }
+            ctx.lineTo(endX + 5, lineY-2);
+            ctx.strokeStyle = "#e9bc8c";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 绘制每一面倒三角彩旗
+            const flagHeight = 50;   // 倒三角形高度
+            const flagHalfWidth = 18; // 上边一半宽度
+
+            for(let i=0; i<flagCount; i++){
+                const x = startX + i * step;
+                const color = flagColors[i] || "#dddddd";
+
+                // 倒三角形：上边两个点在线下方，下顶点更低
+                const topY = lineY + 6;      // 上边（底边）的Y坐标，略低于线
+                const bottomY = topY + flagHeight;  // 下顶点Y坐标
+                const leftX = x - flagHalfWidth;
+                const rightX = x + flagHalfWidth;
+
+                ctx.beginPath();
+                ctx.moveTo(leftX, topY);      // 左上点
+                ctx.lineTo(rightX, topY);     // 右上点
+                ctx.lineTo(x, bottomY);       // 下顶点
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = "#9b6a3c";
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // 悬挂绳（从线到旗顶的小线段）
+                ctx.beginPath();
+                ctx.moveTo(x, lineY);
+                ctx.lineTo(x, topY-2);
+                ctx.strokeStyle = "#a07142";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // 旗杆顶小圆球
+                ctx.beginPath();
+                ctx.arc(x, lineY-2, 3, 0, 2*Math.PI);
+                ctx.fillStyle = "#e0b07f";
+                ctx.fill();
+                ctx.fillStyle = "#a07142";
+                ctx.beginPath();
+                ctx.arc(x, lineY-2, 1.5, 0, 2*Math.PI);
+                ctx.fill();
+
+                // 序号
+                ctx.font = "bold 14px 'Segoe UI'";
+                ctx.fillStyle = "#7e5a3a";
+                ctx.shadowBlur = 0;
+                ctx.fillText(i+1, x-6, bottomY+12);
+            }
+        }
+
+        function refreshCanvas() {
+            drawFlags();
+        }
+
+        // 绑定颜色按钮
+        function bindColorButtons() {
+            const btns = document.querySelectorAll('.color-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    let realName = '';
+                    if(btn.innerText.includes('红')) realName = '红';
+                    else if(btn.innerText.includes('黄')) realName = '黄';
+                    else if(btn.innerText.includes('绿')) realName = '绿';
+                    else if(btn.innerText.includes('蓝')) realName = '蓝';
+                    else if(btn.innerText.includes('紫')) realName = '紫';
+                    if(realName){
+                        currentPattern.push(realName);
+                        updateRuleDisplay();
+                    }
+                });
+            });
+        }
+
+        function clearPattern() {
+            currentPattern = [];
+            updateRuleDisplay();
+            // 不清空彩旗颜色，保留上次生成结果（便于对比）
+        }
+
+        function applyPatternAndGenerate() {
+            if(currentPattern.length === 0){
+                alert("请先创造规律：按顺序点下面的颜色按钮～");
+                return;
+            }
+            if(generateColorsByPattern()){
+                refreshCanvas();
+                const msgDiv = document.querySelector('.info');
+                msgDiv.style.backgroundColor = "#ffe0a3";
+                setTimeout(()=>{ msgDiv.style.backgroundColor = "#eef0e3"; }, 600);
+            }
+        }
+
+        function init() {
+            bindColorButtons();
+            document.getElementById('generateBtn').addEventListener('click', applyPatternAndGenerate);
+            document.getElementById('clearRuleBtn').addEventListener('click', clearPattern);
+            refreshCanvas();
+            updateRuleDisplay();
+        }
+
+        window.addEventListener('resize', () => refreshCanvas());
+        init();
+    })();
+</script>
+</body>
+</html>
